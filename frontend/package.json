@@ -1,0 +1,22 @@
+{
+  "name": "neurofly-xr-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cliente WebXR (Meta Quest 2) y panel de control/espectador para NeuroFly XR",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "dev:https": "vite --host --mode https",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-basic-ssl": "^1.1.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}

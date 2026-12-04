@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NeuroFly XR — Simulador Conectoma Drosophila (WebXR)</title>
+  </head>
+  <body>
+    <div id="scene-container"></div>
+
+    <!-- Barra Superior: Identidad + Emparejamiento por PIN + Acceso Meta Quest 2 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>NeuroFly XR</h1>
+          <p>Simulación Conectoma <em>Drosophila</em> • WebXR &amp; Telemetría</p>
+        </div>
+      </div>
+
+      <div class="pin-bar">
+        <button id="btn-new-session" class="btn btn-primary" title="Crear nueva sala de simulación">
+          + Nueva Sala PIN
+        </button>
+        <div class="pin-join-group">
+          <input
+            id="input-pin"
+            type="text"
+            maxlength="6"
+            placeholder="PIN (ej. K7M4P9)"
+            autocomplete="off"
+          />
+          <select id="select-role" title="Rol del cliente en la sala">
+            <option value="vr">Visor 3D / VR</option>
+            <option value="controller">Controlador</option>
+            <option value="spectator">Espectador</option>
+          </select>
+          <button id="btn-join-pin" class="btn btn-secondary">Vincular PIN</button>
+        </div>
+        <div id="conn-badge" class="conn-badge disconnected">Desconectado</div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-toggle-ui" class="btn btn-ghost" title="Ocultar/mostrar paneles 2D">
+          Paneles 2D
+        </button>
+        <div id="vr-button-host"></div>
+      </div>
+    </header>
+
+    <!-- Panel Izquierdo: Circuitos y Lanzador de Estímulos -->
+    <aside id="panel-left" class="hud-panel panel-left">
+      <section class="panel-section">
+        <h2>1. Subcircuito Neuronal Activo</h2>
+        <select id="select-circuit" class="full-select"></select>
+        <p id="circuit-desc" class="muted-text">
+          Cargando subcircuitos de FlyWire / Codex...
+        </p>
+      </section>
+
+      <section class="panel-section">
+        <h2>2. Inyección de Estímulos en Vivo</h2>
+        <div class="stimuli-grid">
+          <button class="stim-btn stim-visual" data-stim="light_left">
+            <span>☀️ Luz / Flujo Izq.</span>
+            <small>R1-R6_L → Giro Izq.</small>
+          </button>
+          <button class="stim-btn stim-visual" data-stim="light_right">
+            <span>☀️ Luz / Flujo Der.</span>
+            <small>R1-R6_R → Giro Der.</small>
+          </button>
+          <button class="stim-btn stim-looming" data-stim="looming_front">
+            <span>⚡ Amenaza Looming Frontal</span>
+            <small>LC4/LPLC2 → GF/DNp01 Huida</small>
+          </button>
+          <button class="stim-btn stim-looming" data-stim="looming_left">
+            <span>⚠️ Amenaza Lateral Izq.</span>
+            <small>LC4_L → Evasión Derecha</small>
+          </button>
+          <button class="stim-btn stim-food full-span" data-stim="food_sucrose">
+            <span>🍯 Fuente de Alimento (Sacarosa)</span>
+            <small>GR5a → Fdg → DNp09 Aterrizaje + MN9 Probóscide</small>
+          </button>
+        </div>
+
+        <div class="sliders-row">
+          <label>
+            Intensidad: <strong id="val-intensity">0.95</strong>
+            <input id="slider-intensity" type="range" min="0.2" max="1.0" step="0.05" value="0.95" />
+          </label>
+          <label>
+            Duración: <strong id="val-duration">1600 ms</strong>
+            <input id="slider-duration" type="range" min="400" max="4000" step="200" value="1600" />
+          </label>
+        </div>
+
+        <div class="sim-controls">
+          <button id="btn-pause" class="btn btn-secondary">⏸ Pausar</button>
+          <button id="btn-reset" class="btn btn-ghost">↺ Reiniciar Mosca</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Panel Derecho: Telemetría Cerebral y Cinemática -->
+    <aside id="panel-right" class="hud-panel panel-right">
+      <section class="panel-section">
+        <div class="motor-header">
+          <div>
+            <h2>Decisión Motora Emergente</h2>
+            <small id="tick-counter" class="muted-text">Tick #0 • 20 Hz</small>
+          </div>
+          <span id="motor-badge" class="motor-badge action-CRUISE">CRUISE</span>
+        </div>
+
+        <div class="kinematics-grid">
+          <div class="kpi-card">
+            <span>Velocidad</span>
+            <strong id="kpi-speed">0.58 m/s</strong>
+          </div>
+          <div class="kpi-card">
+            <span>Batido Alar</span>
+            <strong id="kpi-wings">210 Hz</strong>
+          </div>
+          <div class="kpi-card">
+            <span>Probóscide (MN9)</span>
+            <strong id="kpi-proboscis">0 %</strong>
+          </div>
+          <div class="kpi-card">
+            <span>Rumbo (Yaw)</span>
+            <strong id="kpi-yaw">0°</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section grow-section">
+        <h2>Disparo Neuronal en Tiempo Real</h2>
+        <div class="layer-legend">
+          <span class="dot sensory">Sensorial</span>
+          <span class="dot interneuron">Interneurona</span>
+          <span class="dot descending">Descendente</span>
+          <span class="dot motor">Motora</span>
+        </div>
+        <div id="neuron-bars" class="neuron-bars"></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="telemetry-header">
+          <h2>Registro Histórico (BD)</h2>
+          <button id="btn-refresh-log" class="btn-mini">Actualizar</button>
+        </div>
+        <div id="telemetry-log" class="telemetry-log"></div>
+      </section>
+    </aside>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
